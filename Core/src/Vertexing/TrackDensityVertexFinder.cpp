@@ -11,7 +11,7 @@
 Acts::Result<std::vector<Acts::Vertex>> Acts::TrackDensityVertexFinder::seed(
     const std::vector<InputTrack>& trackVector,
     const VertexSeedingOptions& options,
-    IVertexFinder::State& /*state*/) const {
+    IVertexSeeder::State& /*state*/) const {
   GaussianTrackDensity::State densityState(trackVector.size());
 
   // Calculate z seed position

@@ -21,12 +21,10 @@
 #include "Acts/Propagator/Propagator.hpp"
 #include "Acts/Surfaces/PerigeeSurface.hpp"
 #include "Acts/Surfaces/Surface.hpp"
-#include "Acts/Utilities/Diagnostics.hpp"
 #include "Acts/Utilities/Result.hpp"
 #include "Acts/Vertexing/FullBilloirVertexFitter.hpp"
 #include "Acts/Vertexing/HelicalTrackLinearizer.hpp"
 #include "Acts/Vertexing/ImpactPointEstimator.hpp"
-#include "Acts/Vertexing/VertexingOptions.hpp"
 #include "Acts/Vertexing/ZScanVertexFinder.hpp"
 #include "ActsTests/CommonHelpers/FloatComparisons.hpp"
 
@@ -347,16 +345,15 @@ BOOST_AUTO_TEST_CASE(zscan_reference_policy) {
                   Vector4(10_mm, 5_mm, 12_mm, 3_ns), 1e-5_mm);
 
   for (bool useIP : {false, true}) {
-    VertexingOptions legacy(geoContext, magFieldContext, reference, useIP);
-    ACTS_PUSH_IGNORE_DEPRECATED()
-    auto result = finder.find(tracks, legacy, state);
-    ACTS_POP_IGNORE_DEPRECATED()
+    options.useReferenceForImpactParameters = useIP;
+    auto result = finder.seed(tracks, options, state);
     BOOST_REQUIRE(result.ok());
     BOOST_REQUIRE_EQUAL(result->size(), 1u);
     CHECK_CLOSE_ABS(result->front().fullPosition(),
                     Vector4(10_mm, 5_mm, useIP ? 12_mm : 2_mm, 3_ns), 1e-5_mm);
   }
 
+  options.useReferenceForImpactParameters.reset();
   options.reference = nullptr;
   auto absent = finder.seed(tracks, options, state);
   BOOST_REQUIRE(absent.ok());

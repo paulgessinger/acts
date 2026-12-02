@@ -11,7 +11,6 @@
 #include "Acts/MagneticField/MagneticFieldContext.hpp"
 #include "Acts/Vertexing/IVertexSeeder.hpp"
 #include "Acts/Vertexing/TrackAtVertex.hpp"
-#include "Acts/Vertexing/VertexingOptions.hpp"
 #include "ActsExamples/EventData/SimVertex.hpp"
 #include "ActsExamples/EventData/Vertex.hpp"
 
@@ -36,13 +35,13 @@ class TruthVertexSeeder final : public Acts::IVertexSeeder {
   Acts::Result<VertexContainer> seed(
       const std::vector<Acts::InputTrack>& trackVector,
       const Acts::VertexSeedingOptions& options,
-      IVertexFinder::State& state) const final;
+      IVertexSeeder::State& state) const final;
 
-  IVertexFinder::State makeState(
+  IVertexSeeder::State makeState(
       const Acts::MagneticFieldContext& mctx) const final;
 
   void setTracksToRemove(
-      IVertexFinder::State& anyState,
+      IVertexSeeder::State& anyState,
       const std::vector<Acts::InputTrack>& removedTracks) const final;
 
  private:

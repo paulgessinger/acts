@@ -21,7 +21,7 @@ Acts::ZScanVertexFinder::ZScanVertexFinder(const Config& cfg,
 Acts::Result<std::vector<Acts::Vertex>> Acts::ZScanVertexFinder::seed(
     const std::vector<InputTrack>& trackVector,
     const VertexSeedingOptions& options,
-    IVertexFinder::State& /*state*/) const {
+    IVertexSeeder::State& /*state*/) const {
   const Vertex& reference = options.referenceOrOrigin();
   double ZResult = 0.;
   // Prepare the vector of points, on which the 3d mode has later to be

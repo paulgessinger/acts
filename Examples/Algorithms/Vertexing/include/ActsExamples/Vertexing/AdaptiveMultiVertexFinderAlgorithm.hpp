@@ -117,7 +117,7 @@ class AdaptiveMultiVertexFinderAlgorithm final : public IAlgorithm {
   const Config& config() const { return m_cfg; }
 
  private:
-  std::unique_ptr<Acts::IVertexSeeder> makeVertexSeeder() const;
+  std::shared_ptr<const Acts::IVertexSeeder> makeVertexSeeder() const;
   Acts::AdaptiveMultiVertexFinder makeVertexFinder(
       std::shared_ptr<const Acts::IVertexSeeder> seedFinder) const;
 
@@ -126,7 +126,6 @@ class AdaptiveMultiVertexFinderAlgorithm final : public IAlgorithm {
   std::shared_ptr<const Acts::BasePropagator> m_propagator;
   Acts::ImpactPointEstimator m_ipEstimator;
   Linearizer m_linearizer;
-  std::shared_ptr<Acts::IVertexSeeder> m_vertexSeeder;
   Acts::AdaptiveMultiVertexFinder m_vertexFinder;
 
   ReadDataHandle<TrackParametersContainer> m_inputTrackParameters{

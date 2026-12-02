@@ -14,7 +14,6 @@
 #include "Acts/Vertexing/GaussianTrackDensity.hpp"
 #include "Acts/Vertexing/IVertexSeeder.hpp"
 #include "Acts/Vertexing/Vertex.hpp"
-#include "Acts/Vertexing/VertexingOptions.hpp"
 
 namespace Acts {
 
@@ -49,15 +48,15 @@ class TrackDensityVertexFinder final : public IVertexSeeder {
   ///         vertex (for consistent interfaces)
   Result<std::vector<Vertex>> seed(const std::vector<InputTrack>& trackVector,
                                    const VertexSeedingOptions& options,
-                                   IVertexFinder::State& state) const override;
+                                   IVertexSeeder::State& state) const override;
 
-  IVertexFinder::State makeState(
+  IVertexSeeder::State makeState(
       const Acts::MagneticFieldContext& /*mctx*/) const override {
-    return IVertexFinder::State{State{}};
+    return IVertexSeeder::State{State{}};
   }
 
   void setTracksToRemove(
-      IVertexFinder::State& /*state*/,
+      IVertexSeeder::State& /*state*/,
       const std::vector<InputTrack>& /*removedTracks*/) const override {
     // Nothing to do here
   }

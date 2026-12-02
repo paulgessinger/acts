@@ -15,7 +15,7 @@ TruthVertexSeeder::TruthVertexSeeder(const Config &cfg) : m_cfg(cfg) {}
 Acts::Result<VertexContainer> TruthVertexSeeder::seed(
     const std::vector<Acts::InputTrack> & /*trackVector*/,
     const Acts::VertexSeedingOptions &options,
-    Acts::IVertexFinder::State &anyState) const {
+    Acts::IVertexSeeder::State &anyState) const {
   auto &state = anyState.template as<State>();
 
   if (state.nextVertexIndex >= state.truthVertices.size()) {
@@ -50,13 +50,13 @@ Acts::Result<VertexContainer> TruthVertexSeeder::seed(
   return seeds;
 }
 
-Acts::IVertexFinder::State TruthVertexSeeder::makeState(
+Acts::IVertexSeeder::State TruthVertexSeeder::makeState(
     const Acts::MagneticFieldContext & /*mctx*/) const {
-  return Acts::IVertexFinder::State{State{}};
+  return Acts::IVertexSeeder::State{State{}};
 }
 
 void TruthVertexSeeder::setTracksToRemove(
-    Acts::IVertexFinder::State & /*anyState*/,
+    Acts::IVertexSeeder::State & /*anyState*/,
     const std::vector<Acts::InputTrack> & /*removedTracks*/) const {
   // nothing to do
 }

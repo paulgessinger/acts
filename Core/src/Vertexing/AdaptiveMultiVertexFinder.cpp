@@ -11,7 +11,6 @@
 #include "Acts/Utilities/AlgebraHelpers.hpp"
 #include "Acts/Vertexing/IVertexFinder.hpp"
 #include "Acts/Vertexing/VertexingError.hpp"
-#include "Acts/Vertexing/detail/VertexSeederCompatibility.hpp"
 
 #include <algorithm>
 
@@ -27,7 +26,7 @@ Result<std::vector<Vertex>> AdaptiveMultiVertexFinder::find(
   }
 
   State& state = anyState.template as<State>();
-  IVertexFinder::State& seedFinderState = state.seedFinderState;
+  IVertexSeeder::State& seedFinderState = state.seedFinderState;
   VertexFitProblem fitProblem;
   VertexFitter::Cache fitCache(*m_cfg.bField, vertexingOptions.magFieldContext);
 
@@ -162,15 +161,17 @@ Result<std::vector<Vertex>> AdaptiveMultiVertexFinder::find(
 Result<std::vector<Vertex>> AdaptiveMultiVertexFinder::doSeeding(
     const std::vector<InputTrack>& trackVector, Vertex& currentConstraint,
     const VertexingOptions& vertexingOptions,
-    IVertexFinder::State& seedFinderState,
+    IVertexSeeder::State& seedFinderState,
     const std::vector<InputTrack>& removedSeedTracks) const {
-  auto seedOptions = detail::seedingOptions(vertexingOptions);
-  seedOptions.reference = &currentConstraint;
+  const VertexSeedingOptions seedOptions{
+      vertexingOptions.geoContext, vertexingOptions.magFieldContext,
+      &currentConstraint, vertexingOptions.useConstraintInFit};
 
-  m_seeder->setTracksToRemove(seedFinderState, removedSeedTracks);
+  m_cfg.seedFinder->setTracksToRemove(seedFinderState, removedSeedTracks);
 
   // Run seed finder
-  auto seedResult = m_seeder->seed(trackVector, seedOptions, seedFinderState);
+  auto seedResult =
+      m_cfg.seedFinder->seed(trackVector, seedOptions, seedFinderState);
 
   if (!seedResult.ok()) {
     return seedResult.error();

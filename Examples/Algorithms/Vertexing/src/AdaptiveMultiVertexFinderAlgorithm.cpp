@@ -68,8 +68,7 @@ AdaptiveMultiVertexFinderAlgorithm::AdaptiveMultiVertexFinderAlgorithm(
         return Linearizer(
             ltConfig, this->logger().cloneWithSuffix("HelicalTrackLinearizer"));
       }()},
-      m_vertexSeeder{makeVertexSeeder()},
-      m_vertexFinder{makeVertexFinder(m_vertexSeeder)} {
+      m_vertexFinder{makeVertexFinder(makeVertexSeeder())} {
   if (m_cfg.inputTrackParameters.empty()) {
     throw std::invalid_argument("Missing input track parameter collection");
   }
@@ -102,7 +101,7 @@ AdaptiveMultiVertexFinderAlgorithm::AdaptiveMultiVertexFinderAlgorithm(
   m_outputVertices.initialize(m_cfg.outputVertices);
 }
 
-std::unique_ptr<Acts::IVertexSeeder>
+std::shared_ptr<const Acts::IVertexSeeder>
 AdaptiveMultiVertexFinderAlgorithm::makeVertexSeeder() const {
   if (m_cfg.seedFinder == SeedFinder::TruthSeeder) {
     using Seeder = TruthVertexSeeder;
@@ -110,7 +109,7 @@ AdaptiveMultiVertexFinderAlgorithm::makeVertexSeeder() const {
     seederConfig.useXY = false;
     seederConfig.useTime = m_cfg.useTime;
     seederConfig.simultaneousSeeds = m_cfg.simultaneousSeeds;
-    return std::make_unique<Seeder>(seederConfig);
+    return std::make_shared<Seeder>(seederConfig);
   }
 
   if (m_cfg.seedFinder == SeedFinder::GaussianSeeder) {
@@ -118,7 +117,7 @@ AdaptiveMultiVertexFinderAlgorithm::makeVertexSeeder() const {
     Acts::GaussianTrackDensity::Config trkDensityCfg;
     trkDensityCfg.extractParameters
         .connect<&Acts::InputTrack::extractParameters>();
-    return std::make_unique<Seeder>(
+    return std::make_shared<Seeder>(
         Seeder::Config{Acts::GaussianTrackDensity(trkDensityCfg)});
   }
 
@@ -140,7 +139,7 @@ AdaptiveMultiVertexFinderAlgorithm::makeVertexSeeder() const {
     Seeder::Config seederConfig(trkDensity);
     seederConfig.extractParameters
         .connect<&Acts::InputTrack::extractParameters>();
-    return std::make_unique<Seeder>(seederConfig);
+    return std::make_shared<Seeder>(seederConfig);
   }
 
   throw std::invalid_argument("Unknown seed finder");
